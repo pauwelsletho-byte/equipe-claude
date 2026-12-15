@@ -28,6 +28,12 @@ test('début de journée : le bureau se dessine, les agents arrivent par l’ent
     for (const n of ['testeur', 'gardien-archi', 'sécurité', 'documentaliste', 'client', 'intérim', 'vérificateur', 'trieur', 'suivi', 'facteur', 'classeur', 'archiviste']) expect(svg.includes(`>${n}</text>`)).toBe(true)
     expect(svg.includes('Appelé avant de corriger un bug')).toBe(true) // rôle au survol d'un bureau
     expect(svg.includes('class="p arr"')).toBe(true)                  // ils attendent dehors avant d'entrer
+    expect((svg.match(/@keyframes w\d+/g) ?? []).length > 10).toBe(true)
+    // ils suivent les couloirs : jamais de trajet en diagonale (à travers les bureaux)
+    for (const k of svg.match(/@keyframes w\d+\{(?:[^{}]*\{[^}]*\})*\}/g) ?? []) {
+      const pts = [...k.matchAll(/translate\((-?\d+)px,(-?\d+)px\)/g)].map(m => [+m[1]!, +m[2]!])
+      for (let i = 1; i < pts.length; i++) expect(pts[i]![0] === pts[i - 1]![0] || pts[i]![1] === pts[i - 1]![1]).toBe(true)
+    }
     expect(svg.length < 131072).toBe(true)
     await ui.unmount()
   }

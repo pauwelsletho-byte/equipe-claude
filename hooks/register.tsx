@@ -102,7 +102,7 @@ function loc(n: string, at: string, m?: Member): Loc {
   if (at === 'head') return { lane: [144, TOP], inner: [[144, 76], [144, 88], [88, 88], [88, 148]] }
   if (at === 'visit') return { lane: [70, TOP], inner: [[70, 62], [70, 48]] }
   if (at === 'door') return { lane: [70, TOP], inner: [] }
-  return { lane: [244, TOP], inner: [[244, 62], [244, 22]] } // 'entree'
+  return { lane: [RIGHT, TOP], inner: [[244, TOP], [244, 62], [244, 22]] } // 'entree' : la porte est à droite de la boucle, on la rejoint par le couloir du haut
 }
 // position sur la boucle (sens des aiguilles d'une montre depuis le coin haut gauche)
 const LW = RIGHT - LEFT, LH = BOT - TOP, PER = 2 * (LW + LH)
