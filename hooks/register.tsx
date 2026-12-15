@@ -45,55 +45,62 @@ const ROLE: Record<string, string> = {
 }
 
 /* ---------- Le plan (pixels fins, coordonnées des pieds) ---------- */
-const W = 272, H = 280
+const W = 288, H = 328
 type Room = { id: string; x: number; y: number; w: number; h: number; floor: string; door: number[]; label: string }
+// étage : direction en haut, salle de réunion au centre entourée du couloir, équipes à gauche et à droite, Courrier, Pause et Terrasse en bas
 const ROOMS: Room[] = [
   { id: 'patron', x: 0, y: 16, w: 94, h: 46, floor: 'bois', door: [70, 62], label: 'Letho · patron' },
   { id: 'manager', x: 98, y: 16, w: 56, h: 46, floor: 'moquette', door: [140, 62], label: 'Claude · manager' },
   { id: 'entree', x: 158, y: 16, w: 42, h: 46, floor: 'carrelage', door: [179, 62], label: 'Entrée' },
-  { id: 'qualite', x: 0, y: 104, w: 60, h: 80, floor: 'bois', door: [30, 104], label: 'Qualité' },
-  { id: 'atelier', x: 64, y: 104, w: 60, h: 80, floor: 'bois2', door: [94, 104], label: 'Atelier' },
-  { id: 'conseil', x: 128, y: 104, w: 60, h: 80, floor: 'bois', door: [158, 104], label: 'Conseil' },
-  { id: 'prospection', x: 192, y: 104, w: 60, h: 80, floor: 'bois2', door: [222, 104], label: 'Prospection' },
-  { id: 'pause', x: 204, y: 16, w: 68, h: 46, floor: 'damier', door: [237, 62], label: 'Pause' },
-  { id: 'courrier', x: 0, y: 200, w: 100, h: 80, floor: 'bois', door: [50, 200], label: 'Courrier' },
-  { id: 'terrasse', x: 104, y: 200, w: 168, h: 80, floor: 'dehors', door: [188, 200], label: 'Terrasse' },
+  { id: 'froide', x: 204, y: 16, w: 84, h: 46, floor: 'carrelage', door: [246, 62], label: 'Chambre froide' },
+  { id: 'qualite', x: 0, y: 72, w: 64, h: 80, floor: 'bois', door: [64, 118], label: 'Qualité' },
+  { id: 'atelier', x: 0, y: 156, w: 64, h: 80, floor: 'bois2', door: [64, 202], label: 'Atelier' },
+  { id: 'conseil', x: 224, y: 72, w: 64, h: 80, floor: 'bois', door: [224, 118], label: 'Conseil' },
+  { id: 'prospection', x: 224, y: 156, w: 64, h: 80, floor: 'bois2', door: [224, 202], label: 'Prospection' },
+  { id: 'reunion', x: 78, y: 76, w: 132, h: 156, floor: 'moquette', door: [144, 76], label: 'Salle de réunion' },
+  { id: 'courrier', x: 0, y: 248, w: 104, h: 80, floor: 'bois', door: [90, 248], label: 'Courrier' },
+  { id: 'pause', x: 108, y: 248, w: 112, h: 80, floor: 'damier', door: [164, 248], label: 'Pause' },
+  { id: 'terrasse', x: 224, y: 248, w: 64, h: 80, floor: 'dehors', door: [224, 258], label: 'Terrasse' },
 ]
 const room = (id: string) => ROOMS.find(r => r.id === id)!
-// couloirs de l'open space : une boucle autour de la table
-const TOP = 66, BOT = 100, LEFT = 30, RIGHT = 262
-const BAS = 193 // couloir du bas, entre les équipes et Courrier / Terrasse
-const TABLE = { x: 52, y: 74, w: 96, h: 12 }
-const SEATS = [[58, 74], [76, 74], [94, 74], [112, 74], [130, 74], [58, 98], [76, 98], [94, 98], [112, 98], [130, 98]]
-const CAFE = [[212, 40], [224, 38], [250, 40], [262, 38], [212, 54], [224, 52], [252, 54], [262, 52], [218, 46], [256, 46]]
-const CLOPE = [[124, 236], [146, 230], [176, 238], [208, 232]]
+// le couloir : une boucle autour de la salle de réunion
+const TOP = 66, BOT = 242, LEFT = 70, RIGHT = 218
+const TABLE = { x: 104, y: 140, w: 80, h: 22 }
+const SEATS = [[106, 136], [122, 136], [138, 136], [154, 136], [170, 136], [106, 184], [122, 184], [138, 184], [154, 184], [170, 184]]
+const CAFE = [[118, 272], [134, 270], [176, 272], [192, 270], [118, 292], [140, 296], [182, 292], [200, 296], [126, 318], [142, 318], [178, 316], [200, 316]]
+const CLOPE = [[232, 278], [252, 272], [268, 284], [244, 304]]
 const DEBRIEF_AT = [[138, 52], [146, 58], [124, 60], [100, 58]] // devant le bureau du manager
 const SPEED = 36 // pixels par seconde
 const lastAct: Record<string, number> = {}, ACT_MS = 20000
 const DEBRIEF = 2500, VISIT = 3000, MEET_MS = 5000, BRIEF = 5000
 
 const deskOf = (n: string) => { const r = room(TEAM_OF[n] ?? 'atelier'), k = (TEAMS[TEAM_OF[n] ?? 'atelier'] ?? []).findIndex(x => x[0] === n), cols = r.w >= 90 ? 3 : 2, row = Math.floor(k / cols); return { x: r.x + 6 + (k % cols) * 28, top: r.y + 26 + row * 36, row, r } }
-// pièces du bas : on y va par le couloir de droite puis celui du bas
-const viaBas = (r: Room, dx: number): number[][] => (r.y >= 200 ? [[RIGHT, BAS], [dx, BAS]] : [])
 
 /* Où mène une destination : son point sur la boucle, puis le chemin jusqu'à la place */
 type Loc = { lane: number[]; inner: number[][] }
 function loc(n: string, at: string, m?: Member): Loc {
   if (at === 'desk') {
-    const d = deskOf(n), [dx] = d.r.door, sx = d.x + 2, sy = d.top - 2
-    const y0 = d.r.y, pre = viaBas(d.r, dx!), lane = pre.length ? [RIGHT, BOT] : [dx!, BOT]
-    return { lane, inner: [...pre, ...(d.row === 0 ? [[dx!, y0], [dx!, y0 + 8], [sx, y0 + 8], [sx, sy]] : [[dx!, y0], [dx!, y0 + 8], [d.r.x + 32, y0 + 8], [d.r.x + 32, y0 + 46], [sx, y0 + 46], [sx, sy]])] }
+    const d = deskOf(n), r = d.r, [dx, dy] = r.door, sx = d.x + 2, sy = d.top - 2, y0 = r.y, ax = r.x + 32
+    // porte sur le côté (équipes de gauche et de droite) : on entre par l'allée entre les deux rangées de bureaux
+    if (dx === r.x || dx === r.x + r.w) {
+      const lane = [dx === r.x ? RIGHT : LEFT, dy!]
+      return { lane, inner: d.row === 0 ? [[ax, dy!], [ax, y0 + 8], [sx, y0 + 8], [sx, sy]] : [[ax, dy!], [sx, dy!], [sx, sy]] }
+    }
+    return { lane: [dx!, y0 > TOP ? BOT : TOP], inner: d.row === 0 ? [[dx!, y0], [dx!, y0 + 8], [sx, y0 + 8], [sx, sy]] : [[dx!, y0], [dx!, y0 + 8], [ax, y0 + 8], [ax, y0 + 46], [sx, y0 + 46], [sx, sy]] }
   }
   if (at === 'pause') {
     const f = FUMEURS.indexOf(n)
-    if (f >= 0) { const [x, y] = CLOPE[f]!; return { lane: [RIGHT, BOT], inner: [[RIGHT, BAS], [188, BAS], [188, 210], [x!, 210], [x!, y!]] } }
+    if (f >= 0) { const [x, y] = CLOPE[f]!; return { lane: [164, BOT], inner: [[164, 248], [164, 258], [x!, 258], [x!, y!]] } } // la terrasse, par la pause
     const [x, y] = CAFE[NAMES.filter(k => !FUMEURS.includes(k)).indexOf(n) % CAFE.length]!
-    return { lane: [237, TOP], inner: [[237, 62], [237, 58], [x!, 58], [x!, y!]] }
+    return { lane: [164, BOT], inner: [[164, 248], [164, 262], [x!, 262], [x!, y!]] }
   }
   if (at === 'debrief') { const [x, y] = DEBRIEF_AT[(m?.seat ?? 0) % DEBRIEF_AT.length]!; return { lane: [140, TOP], inner: [[140, 62], [140, y!], [x!, y!]] } }
-  if (at === 'seat') { const [x, y] = SEATS[(m?.seat ?? 0) % SEATS.length]!; return { lane: [x!, y! < 80 ? TOP : BOT], inner: [[x!, y!]] } }
+  if (at === 'seat') {
+    const [x, y] = SEATS[(m?.seat ?? 0) % SEATS.length]!
+    return { lane: [144, TOP], inner: y! < TABLE.y ? [[144, 76], [144, 88], [x!, 88], [x!, y!]] : [[144, 76], [144, 88], [88, 88], [88, 198], [x!, 198], [x!, y!]] }
+  }
   if (at === 'claude') return { lane: [140, TOP], inner: [[140, 62], [140, 42], [114, 42], [114, 44]] }
-  if (at === 'head') return { lane: [LEFT, 88], inner: [[36, 88]] }
+  if (at === 'head') return { lane: [144, TOP], inner: [[144, 76], [144, 88], [88, 88], [88, 156]] }
   if (at === 'visit') return { lane: [70, TOP], inner: [[70, 62], [70, 48]] }
   if (at === 'door') return { lane: [70, TOP], inner: [] }
   return { lane: [179, TOP], inner: [[179, 62], [179, 22]] } // 'entree'
@@ -165,9 +172,9 @@ function decor(): string {
   if (DECOR) return DECOR
   const g = grid(W, H), WALL = '#5A4334', PLANT = art(['..ll..', '.lLLl.', 'lLLLLl', '.lLLl.', '..pp..', '.pppp.', '.pppp.', '..pp..'], { l: '#5FAE4E', L: '#3F8A3A', p: '#A0522D' })
   for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) g[y]![x] = y < 14 ? (x % 24 < 1 ? '#4E3B2E' : '#6B5444') : '#3B2C22'
-  for (const wx of [8, 40, 66, 110, 214, 244]) { rectG(g, wx, 2, 20, 10, '#3B2C22'); rectG(g, wx + 1, 3, 18, 8, '#A8D8EC'); rectG(g, wx + 1, 3, 18, 2, '#CBEAF6'); rectG(g, wx + 9, 3, 1, 8, '#3B2C22'); rectG(g, wx, 11, 20, 1, '#E8DCC8') }
+  for (const wx of [8, 40, 66, 110, 214, 240, 264]) { rectG(g, wx, 2, 20, 10, '#3B2C22'); rectG(g, wx + 1, 3, 18, 8, '#A8D8EC'); rectG(g, wx + 1, 3, 18, 2, '#CBEAF6'); rectG(g, wx + 9, 3, 1, 8, '#3B2C22'); rectG(g, wx, 11, 20, 1, '#E8DCC8') }
   for (const r of ROOMS) {
-    const c = r.id === 'manager' ? '#9CC9DE' : WALL
+    const c = r.id === 'manager' || r.id === 'reunion' ? '#9CC9DE' : WALL
     if (r.id !== 'terrasse') {
       if (r.y + r.h < H) rectG(g, r.x, r.y + r.h, r.w, 2, c)
       if (r.x > 0) rectG(g, r.x - 2, r.y, 2, r.h, c)
@@ -175,19 +182,26 @@ function decor(): string {
     }
     if (r.y > 16) rectG(g, r.x, r.y - 2, r.w, 2, c)
     const [dx, dy] = r.door
-    if (dx === r.x) rectG(g, dx - 2, dy! - 6, 2, 12, undefined); else rectG(g, dx! - 6, dy! - 2, 12, 2, undefined)
+    if (dx === r.x) rectG(g, dx - 2, dy! - 6, 2, 12, undefined); else if (dx === r.x + r.w) rectG(g, dx, dy! - 6, 2, 12, undefined); else rectG(g, dx! - 6, dy! - 2, 12, 2, undefined)
   }
   rectG(g, 171, 2, 16, 14, '#3B2C22'); rectG(g, 172, 3, 14, 13, '#A8D8EC'); rectG(g, 178, 3, 2, 13, '#3B2C22'); rectG(g, 170, 18, 18, 6, '#7A5240')
   rectG(g, 4, 18, 22, 22, '#6B4A33'); for (const sy of [22, 29, 36]) { rectG(g, 5, sy - 3, 20, 3, '#3F7FBF'); rectG(g, 9, sy - 3, 3, 3, '#D9534F'); rectG(g, 16, sy - 3, 2, 3, '#F0C24B'); rectG(g, 5, sy, 20, 1, '#4A3324') }
   rectG(g, 30, 50, 44, 10, '#8E3B3B'); rectG(g, 31, 51, 42, 8, '#A44C4C'); stamp(g, 84, 26, PLANT)
-  rectG(g, 230, 18, 22, 8, '#8A5B3D'); rectG(g, 230, 18, 22, 2, '#B07A52')
-  rectG(g, 256, 14, 10, 13, '#3A3A3A'); rectG(g, 258, 16, 6, 3, '#7FD36B'); rectG(g, 259, 21, 4, 4, '#222222'); stamp(g, 206, 18, PLANT)
-  rectG(g, 120, 262, 30, 4, '#8A5B3D'); rectG(g, 120, 266, 2, 3, '#5E3B27'); rectG(g, 148, 266, 2, 3, '#5E3B27')
-  rectG(g, 230, 252, 4, 8, '#6A6A6A'); rectG(g, 229, 251, 6, 2, '#888888')
-  stamp(g, 204, 112, PLANT); stamp(g, 88, 208, PLANT)
-  stamp(g, 246, 208, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
+  // chambre froide : cagettes de champignons
+  for (const [cx, cy] of [[210, 26], [226, 26], [242, 26], [210, 38], [226, 38], [266, 30], [266, 44]]) { rectG(g, cx!, cy!, 14, 9, '#9C6B3C'); rectG(g, cx! + 1, cy! + 1, 12, 3, '#E8D9B5'); rectG(g, cx!, cy! + 6, 14, 1, '#7A4E34') }
+  // pause : comptoir, machine à café, canapé, petites tables, plantes
+  rectG(g, 112, 250, 40, 7, '#8A5B3D'); rectG(g, 112, 250, 40, 2, '#B07A52'); rectG(g, 118, 247, 6, 3, '#E8E8E8')
+  rectG(g, 204, 248, 10, 13, '#3A3A3A'); rectG(g, 206, 250, 6, 3, '#7FD36B'); rectG(g, 207, 255, 4, 4, '#222222')
+  rectG(g, 120, 318, 40, 4, '#5B7FA6'); rectG(g, 120, 314, 40, 4, '#4A6B8F'); rectG(g, 118, 314, 2, 8, '#4A6B8F'); rectG(g, 160, 314, 2, 8, '#4A6B8F')
+  for (const [tx, ty] of [[152, 282], [186, 302]]) { rectG(g, tx!, ty!, 10, 6, '#B07A52'); rectG(g, tx! + 4, ty! + 6, 2, 3, '#5E3B27') }
+  stamp(g, 210, 312, PLANT); stamp(g, 166, 250, PLANT)
+  rectG(g, 220, 252, 4, 12, undefined) // passage vers la terrasse
+  // terrasse : banc, cendrier, buisson
+  rectG(g, 232, 316, 28, 4, '#8A5B3D'); rectG(g, 232, 320, 2, 3, '#5E3B27'); rectG(g, 258, 320, 2, 3, '#5E3B27')
+  rectG(g, 272, 290, 4, 8, '#6A6A6A'); rectG(g, 271, 289, 6, 2, '#888888')
+  stamp(g, 266, 252, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
   rectG(g, TABLE.x, TABLE.y + 2, TABLE.w, TABLE.h, '#7A4E34'); rectG(g, TABLE.x, TABLE.y, TABLE.w, TABLE.h, '#B07A52'); rectG(g, TABLE.x, TABLE.y, TABLE.w, 1, '#C89068')
-  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="264" y="200" width="8" height="80" fill="url(#herbe)"/><rect x="104" y="272" width="160" height="8" fill="url(#herbe)"/>`
+  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="282" y="248" width="6" height="80" fill="url(#herbe)"/>`
   return (DECOR = PAT + floors + paths(g))
 }
 
@@ -274,7 +288,7 @@ function scene(t: Record<string, Member>, now: number): string {
       L.push({ y: y!, s: `<g class="p" transform="translate(${x},${y! - 15 + sad})">${title}${person(n, false, extra)}</g>` })
     }
   })
-  const labels = ROOMS.map(r => plate(r.x + r.w / 2, r.id === 'entree' ? r.y + r.h - 4 : r.y + 6, r.label, r.floor === 'moquette')).join('') + plate(176, 98, 'Open space')
+  const labels = ROOMS.map(r => plate(r.x + r.w / 2, r.id === 'entree' ? r.y + r.h - 4 : r.y + 6, r.label, r.floor === 'moquette')).join('')
   const body = L.sort((a, b) => a.y - b.y).map(x => x.s).join('') + moving.join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" height="${H * 2}" shape-rendering="crispEdges">${CSS.replace('</style>', keys.join('') + '</style>')}${decor()}${body}${labels}</svg>`
 }
