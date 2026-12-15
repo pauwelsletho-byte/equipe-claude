@@ -299,7 +299,7 @@ function scene(t: Record<string, Member>, now: number): string {
   })
   const labels = ROOMS.map(r => plate(r.x + r.w / 2, r.id === 'entree' ? r.y + r.h - 4 : r.y + 6, r.label, r.floor === 'moquette')).join('')
   const body = L.sort((a, b) => a.y - b.y).map(x => x.s).join('') + moving.join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" height="${H * 2}" shape-rendering="crispEdges">${CSS.replace('</style>', keys.join('') + '</style>')}${decor()}${body}${labels}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" shape-rendering="crispEdges">${CSS.replace('</style>', keys.join('') + '</style>')}${decor()}${body}${labels}</svg>`
 }
 
 /* ---------- État ---------- */
@@ -459,7 +459,7 @@ export const register: Register = on => {
     const shown = NAMES.filter(n => t[n]!.busy > 0 || t[n]!.end)
     return (
       <Box flexDirection="column" gap={1}>
-        {Svg ? <Svg source={scene(t, now)} isInteractive width={W * 2} height={H * 2} alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
+        {Svg ? <Svg source={scene(t, now)} alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
         {shown.length === 0 && <Text dimColor>Tout le monde est en pause. Ils filent à leur bureau dès que je les lance.</Text>}
         {shown.map(n => {
           const m = t[n]!
