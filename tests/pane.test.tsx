@@ -115,3 +115,16 @@ test('réunion de toute l’équipe : ceux lancés « Réunion : … » restent 
   expect(svg.includes('Mène la réunion')).toBe(true)
   await ui.unmount()
 })
+
+test('en réunion, un agent générique qui joue un rôle (« Réunion : trieur ») s’assoit à la place de ce rôle', async ($, on) => {
+  mock.clock(on)
+  let k = 0
+  on('agent.spawn', () => ({ model: 'm', agentId: 'g' + ++k }))
+  await $.agent.spawn({ subagentType: 'general-purpose', description: 'Réunion : trieur', prompt: 'x' } as any)
+  await $.agent.spawn({ subagentType: 'general-purpose', description: 'Réunion : gardien-archi', prompt: 'x' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const svg = await svgOf(ui)
+  expect(svg.includes('trieur · Courrier\nEn réunion')).toBe(true)
+  expect(svg.includes('gardien-archi · Qualité\nEn réunion')).toBe(true)
+  await ui.unmount()
+})

@@ -389,7 +389,9 @@ export const register: Register = on => {
   })
 
   on('agent.spawn', async ($, e, next) => {
-    const n = norm(e.subagentType || '')
+    // un agent générique qui joue un rôle en réunion (« Réunion : testeur ») prend la place de ce rôle
+    const role = REUNION.test(e.description || '') ? NAMES.find(k => (e.description || '').split(/[\s:·]+/).includes(k)) : undefined
+    const n = NAMES.includes(e.subagentType || '') ? e.subagentType! : role ?? norm(e.subagentType || '')
     await change($, (t, now) => {
       const m0 = t[n]!, m: Member = { ...m0, busy: m0.busy + 1, desc: e.description || '', acts: [], icon: 'pense', start: now, end: undefined, status: undefined, debrief: false }
       if (m0.busy) return { ...t, [n]: m }
