@@ -11,6 +11,7 @@ export type Member = {
   at: string        // où il va : 'desk', 'pause', 'debrief', 'seat', et pour Claude 'claude', 'head', 'visit', 'door'
   debrief?: boolean // en route ou chez le manager pour le compte rendu
   seat?: number     // place à la table de réunion
+  model?: string    // modèle du dernier lancement : bureau en or (Opus) ou en argent (Sonnet)
   // Claude seulement
   on?: boolean      // en train de travailler (écran allumé)
   ask?: boolean     // attend ta réponse devant ta porte

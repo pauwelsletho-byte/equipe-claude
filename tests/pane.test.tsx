@@ -83,3 +83,16 @@ test('au rechargement, un agent resté sur un ancien trajet est remis à sa plac
   expect(svg.includes('translate(150,')).toBe(false)
   await ui.unmount()
 })
+
+test('le bureau dit le modèle : argent pour Sonnet, or pour Opus (et toujours or pour Claude)', async ($, on) => {
+  mock.clock(on)
+  on('agent.spawn', (_: any, e: any) => ({ model: e.subagentType === 'testeur' ? 'claude-sonnet-5-5' : 'claude-opus-5-5', agentId: 'a-' + e.subagentType }))
+  const ui0 = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await svgOf(ui0)).includes('#C3C9D1')).toBe(false) // personne n'a encore été lancé : bois, sauf Claude en or
+  expect((await svgOf(ui0)).includes('#E3B53C')).toBe(true)
+  await ui0.unmount()
+  await $.agent.spawn({ subagentType: 'testeur', description: 'Tests', prompt: 'x' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await svgOf(ui)).includes('#C3C9D1')).toBe(true)
+  await ui.unmount()
+})

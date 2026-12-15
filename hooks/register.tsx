@@ -45,35 +45,35 @@ const ROLE: Record<string, string> = {
 }
 
 /* ---------- Le plan (pixels fins, coordonnées des pieds) ---------- */
-const W = 288, H = 328
+const W = 288, H = 312
 type Room = { id: string; x: number; y: number; w: number; h: number; floor: string; door: number[]; label: string }
 // étage : direction en haut, salle de réunion au centre entourée du couloir, équipes à gauche et à droite, Courrier, Pause et Terrasse en bas
 const ROOMS: Room[] = [
   { id: 'patron', x: 0, y: 16, w: 94, h: 46, floor: 'bois', door: [70, 62], label: 'Letho · patron' },
   { id: 'manager', x: 98, y: 16, w: 98, h: 46, floor: 'moquette', door: [140, 62], label: 'Claude · manager' },
   { id: 'entree', x: 200, y: 16, w: 88, h: 46, floor: 'carrelage', door: [244, 62], label: 'Entrée' },
-  { id: 'qualite', x: 0, y: 72, w: 64, h: 80, floor: 'bois', door: [64, 118], label: 'Qualité' },
-  { id: 'atelier', x: 0, y: 156, w: 64, h: 80, floor: 'bois2', door: [64, 202], label: 'Atelier' },
-  { id: 'conseil', x: 224, y: 72, w: 64, h: 80, floor: 'bois', door: [224, 118], label: 'Conseil' },
-  { id: 'prospection', x: 224, y: 156, w: 64, h: 80, floor: 'bois2', door: [224, 202], label: 'Prospection' },
-  { id: 'reunion', x: 78, y: 76, w: 132, h: 156, floor: 'moquette', door: [144, 76], label: 'Salle de réunion' },
-  { id: 'courrier', x: 0, y: 248, w: 104, h: 80, floor: 'bois', door: [90, 248], label: 'Courrier' },
-  { id: 'pause', x: 108, y: 248, w: 112, h: 80, floor: 'damier', door: [164, 248], label: 'Pause' },
-  { id: 'terrasse', x: 224, y: 248, w: 64, h: 80, floor: 'dehors', door: [224, 258], label: 'Terrasse' },
+  { id: 'qualite', x: 0, y: 72, w: 64, h: 72, floor: 'bois', door: [64, 112], label: 'Qualité' },
+  { id: 'atelier', x: 0, y: 148, w: 64, h: 72, floor: 'bois2', door: [64, 188], label: 'Atelier' },
+  { id: 'conseil', x: 224, y: 72, w: 64, h: 72, floor: 'bois', door: [224, 112], label: 'Conseil' },
+  { id: 'prospection', x: 224, y: 148, w: 64, h: 72, floor: 'bois2', door: [224, 188], label: 'Prospection' },
+  { id: 'reunion', x: 78, y: 76, w: 132, h: 140, floor: 'moquette', door: [144, 76], label: 'Salle de réunion' },
+  { id: 'courrier', x: 0, y: 232, w: 104, h: 80, floor: 'bois', door: [90, 232], label: 'Courrier' },
+  { id: 'pause', x: 108, y: 232, w: 112, h: 80, floor: 'damier', door: [164, 232], label: 'Pause' },
+  { id: 'terrasse', x: 224, y: 232, w: 64, h: 80, floor: 'dehors', door: [224, 242], label: 'Terrasse' },
 ]
 const room = (id: string) => ROOMS.find(r => r.id === id)!
 // le couloir : une boucle autour de la salle de réunion
-const TOP = 66, BOT = 242, LEFT = 70, RIGHT = 218
-const TABLE = { x: 104, y: 140, w: 80, h: 22 }
-const SEATS = [[106, 136], [122, 136], [138, 136], [154, 136], [170, 136], [106, 184], [122, 184], [138, 184], [154, 184], [170, 184]]
-const CAFE = [[118, 272], [134, 270], [176, 272], [192, 270], [118, 292], [140, 296], [182, 292], [200, 296], [126, 318], [142, 318], [178, 316], [200, 316]]
-const CLOPE = [[232, 278], [252, 272], [268, 284], [244, 304]]
+const TOP = 66, BOT = 226, LEFT = 70, RIGHT = 218
+const TABLE = { x: 104, y: 132, w: 80, h: 22 }
+const SEATS = [[106, 128], [122, 128], [138, 128], [154, 128], [170, 128], [106, 176], [122, 176], [138, 176], [154, 176], [170, 176]]
+const CAFE = [[118, 256], [134, 254], [176, 256], [192, 254], [118, 276], [140, 280], [182, 276], [200, 280], [126, 302], [142, 302], [178, 300], [200, 300]]
+const CLOPE = [[232, 262], [252, 256], [268, 268], [244, 288]]
 const DEBRIEF_AT = [[138, 52], [146, 58], [124, 60], [100, 58]] // devant le bureau du manager
 const SPEED = 36 // pixels par seconde
 const lastAct: Record<string, number> = {}, ACT_MS = 20000
 const DEBRIEF = 2500, VISIT = 3000, MEET_MS = 5000, BRIEF = 5000
 
-const deskOf = (n: string) => { const r = room(TEAM_OF[n] ?? 'atelier'), k = (TEAMS[TEAM_OF[n] ?? 'atelier'] ?? []).findIndex(x => x[0] === n), cols = r.w >= 90 ? 3 : 2, row = Math.floor(k / cols); return { x: r.x + 6 + (k % cols) * 28, top: r.y + 26 + row * 36, row, r } }
+const deskOf = (n: string) => { const r = room(TEAM_OF[n] ?? 'atelier'), k = (TEAMS[TEAM_OF[n] ?? 'atelier'] ?? []).findIndex(x => x[0] === n), cols = r.w >= 90 ? 3 : 2, row = Math.floor(k / cols); return { x: r.x + 6 + (k % cols) * 28, top: r.y + 24 + row * 32, row, r } }
 
 /* Où mène une destination : son point sur la boucle, puis le chemin jusqu'à la place */
 type Loc = { lane: number[]; inner: number[][] }
@@ -85,21 +85,21 @@ function loc(n: string, at: string, m?: Member): Loc {
       const lane = [dx === r.x ? RIGHT : LEFT, dy!]
       return { lane, inner: d.row === 0 ? [[ax, dy!], [ax, y0 + 8], [sx, y0 + 8], [sx, sy]] : [[ax, dy!], [sx, dy!], [sx, sy]] }
     }
-    return { lane: [dx!, y0 > TOP ? BOT : TOP], inner: d.row === 0 ? [[dx!, y0], [dx!, y0 + 8], [sx, y0 + 8], [sx, sy]] : [[dx!, y0], [dx!, y0 + 8], [ax, y0 + 8], [ax, y0 + 46], [sx, y0 + 46], [sx, sy]] }
+    return { lane: [dx!, y0 > TOP ? BOT : TOP], inner: d.row === 0 ? [[dx!, y0], [dx!, y0 + 8], [sx, y0 + 8], [sx, sy]] : [[dx!, y0], [dx!, y0 + 8], [ax, y0 + 8], [ax, y0 + 40], [sx, y0 + 40], [sx, sy]] }
   }
   if (at === 'pause') {
     const f = FUMEURS.indexOf(n)
-    if (f >= 0) { const [x, y] = CLOPE[f]!; return { lane: [164, BOT], inner: [[164, 248], [164, 258], [x!, 258], [x!, y!]] } } // la terrasse, par la pause
+    if (f >= 0) { const [x, y] = CLOPE[f]!; return { lane: [164, BOT], inner: [[164, 232], [164, 242], [x!, 242], [x!, y!]] } } // la terrasse, par la pause
     const [x, y] = CAFE[NAMES.filter(k => !FUMEURS.includes(k)).indexOf(n) % CAFE.length]!
-    return { lane: [164, BOT], inner: [[164, 248], [164, 262], [x!, 262], [x!, y!]] }
+    return { lane: [164, BOT], inner: [[164, 232], [164, 246], [x!, 246], [x!, y!]] }
   }
   if (at === 'debrief') { const [x, y] = DEBRIEF_AT[(m?.seat ?? 0) % DEBRIEF_AT.length]!; return { lane: [140, TOP], inner: [[140, 62], [140, y!], [x!, y!]] } }
   if (at === 'seat') {
     const [x, y] = SEATS[(m?.seat ?? 0) % SEATS.length]!
-    return { lane: [144, TOP], inner: y! < TABLE.y ? [[144, 76], [144, 88], [x!, 88], [x!, y!]] : [[144, 76], [144, 88], [88, 88], [88, 198], [x!, 198], [x!, y!]] }
+    return { lane: [144, TOP], inner: y! < TABLE.y ? [[144, 76], [144, 88], [x!, 88], [x!, y!]] : [[144, 76], [144, 88], [88, 88], [88, 190], [x!, 190], [x!, y!]] }
   }
   if (at === 'claude') return { lane: [140, TOP], inner: [[140, 62], [140, 42], [114, 42], [114, 44]] }
-  if (at === 'head') return { lane: [144, TOP], inner: [[144, 76], [144, 88], [88, 88], [88, 156]] }
+  if (at === 'head') return { lane: [144, TOP], inner: [[144, 76], [144, 88], [88, 88], [88, 148]] }
   if (at === 'visit') return { lane: [70, TOP], inner: [[70, 62], [70, 48]] }
   if (at === 'door') return { lane: [70, TOP], inner: [] }
   return { lane: [244, TOP], inner: [[244, 62], [244, 22]] } // 'entree'
@@ -188,18 +188,19 @@ function decor(): string {
   rectG(g, 30, 50, 44, 10, '#8E3B3B'); rectG(g, 31, 51, 42, 8, '#A44C4C'); stamp(g, 84, 26, PLANT)
   stamp(g, 206, 22, PLANT); stamp(g, 274, 22, PLANT) // entrée
   // pause : comptoir, machine à café, canapé, petites tables, plantes
-  rectG(g, 112, 250, 40, 7, '#8A5B3D'); rectG(g, 112, 250, 40, 2, '#B07A52'); rectG(g, 118, 247, 6, 3, '#E8E8E8')
-  rectG(g, 204, 248, 10, 13, '#3A3A3A'); rectG(g, 206, 250, 6, 3, '#7FD36B'); rectG(g, 207, 255, 4, 4, '#222222')
-  rectG(g, 120, 318, 40, 4, '#5B7FA6'); rectG(g, 120, 314, 40, 4, '#4A6B8F'); rectG(g, 118, 314, 2, 8, '#4A6B8F'); rectG(g, 160, 314, 2, 8, '#4A6B8F')
-  for (const [tx, ty] of [[152, 282], [186, 302]]) { rectG(g, tx!, ty!, 10, 6, '#B07A52'); rectG(g, tx! + 4, ty! + 6, 2, 3, '#5E3B27') }
-  stamp(g, 210, 312, PLANT); stamp(g, 166, 250, PLANT)
-  rectG(g, 220, 252, 4, 12, undefined) // passage vers la terrasse
+  rectG(g, 112, 234, 40, 7, '#8A5B3D'); rectG(g, 112, 234, 40, 2, '#B07A52'); rectG(g, 118, 231, 6, 3, '#E8E8E8')
+  rectG(g, 204, 232, 10, 13, '#3A3A3A'); rectG(g, 206, 234, 6, 3, '#7FD36B'); rectG(g, 207, 239, 4, 4, '#222222')
+  rectG(g, 120, 302, 40, 4, '#5B7FA6'); rectG(g, 120, 298, 40, 4, '#4A6B8F'); rectG(g, 118, 298, 2, 8, '#4A6B8F'); rectG(g, 160, 298, 2, 8, '#4A6B8F')
+  for (const [tx, ty] of [[152, 266], [186, 286]]) { rectG(g, tx!, ty!, 10, 6, '#B07A52'); rectG(g, tx! + 4, ty! + 6, 2, 3, '#5E3B27') }
+  stamp(g, 210, 296, PLANT); stamp(g, 166, 234, PLANT)
+  rectG(g, 220, 236, 4, 12, undefined) // passage vers la terrasse
   // terrasse : banc, cendrier, buisson
-  rectG(g, 232, 316, 28, 4, '#8A5B3D'); rectG(g, 232, 320, 2, 3, '#5E3B27'); rectG(g, 258, 320, 2, 3, '#5E3B27')
-  rectG(g, 272, 290, 4, 8, '#6A6A6A'); rectG(g, 271, 289, 6, 2, '#888888')
-  stamp(g, 266, 252, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
+  rectG(g, 232, 300, 28, 4, '#8A5B3D'); rectG(g, 232, 304, 2, 3, '#5E3B27'); rectG(g, 258, 304, 2, 3, '#5E3B27')
+  rectG(g, 272, 274, 4, 8, '#6A6A6A'); rectG(g, 271, 273, 6, 2, '#888888')
+  stamp(g, 266, 236, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
+  for (const [px, py] of [[80, 80], [202, 80], [80, 206], [202, 206]]) stamp(g, px!, py!, PLANT) // salle de réunion
   rectG(g, TABLE.x, TABLE.y + 2, TABLE.w, TABLE.h, '#7A4E34'); rectG(g, TABLE.x, TABLE.y, TABLE.w, TABLE.h, '#B07A52'); rectG(g, TABLE.x, TABLE.y, TABLE.w, 1, '#C89068')
-  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="282" y="248" width="6" height="80" fill="url(#herbe)"/>`
+  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="282" y="232" width="6" height="80" fill="url(#herbe)"/>`
   return (DECOR = PAT + floors + paths(g))
 }
 
@@ -226,9 +227,12 @@ const bubble = (ic: string) => paths(art(['.wwwwwww.', 'wwwwwwwww', 'wwwwwwwww',
   + paths(art(ICONS[ic] ?? ICONS.pense!, { g: '#3FA34D', r: '#D23B3B', b: '#2F6FD6', k: '#3B2C22' }), 10, -9)
 const tag = (x: number, y: number, s: string) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="3.4" font-weight="700" fill="#3B2C22"${s.length * 1.9 > 25 ? ' textLength="25" lengthAdjust="spacingAndGlyphs"' : ''}>${s}</text>`
 const plate = (x: number, y: number, s: string, light = false) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="4" font-weight="800" fill="${light ? '#FFFFFF' : '#3B2C22'}" opacity=".85">${s}</text>`
-function deskSvg(x: number, top: number, cap: string, on: boolean): { chair: string; front: string } {
-  const g = grid(24, 19)
-  rectG(g, 0, 8, 24, 3, '#B07A52'); rectG(g, 0, 8, 24, 1, '#C89068'); rectG(g, 1, 11, 22, 6, '#8A5B3D'); rectG(g, 15, 12, 7, 4, '#7A4E34'); g[14]![18] = '#D9B38C'
+// le bureau dit le modèle : or pour Opus, argent pour Sonnet, bois sinon (plateau, reflet, caisson, tiroir, poignée)
+const WOOD: Record<string, string[]> = { bois: ['#B07A52', '#C89068', '#8A5B3D', '#7A4E34', '#D9B38C'], or: ['#E3B53C', '#F7DC7C', '#C2932A', '#A67C22', '#FFF0B0'], argent: ['#C3C9D1', '#E6EAEE', '#9CA3AD', '#868D97', '#F4F6F8'] }
+const metal = (model?: string) => (/opus/i.test(model ?? '') ? 'or' : /sonnet/i.test(model ?? '') ? 'argent' : 'bois')
+function deskSvg(x: number, top: number, cap: string, on: boolean, kind = 'bois'): { chair: string; front: string } {
+  const g = grid(24, 19), [t, hl, body, dr, knob] = WOOD[kind]!
+  rectG(g, 0, 8, 24, 3, t!); rectG(g, 0, 8, 24, 1, hl!); rectG(g, 1, 11, 22, 6, body!); rectG(g, 15, 12, 7, 4, dr!); g[14]![18] = knob
   rectG(g, 3, 13, 6, 2, cap); rectG(g, 1, 17, 2, 1, '#5E3B27'); rectG(g, 21, 17, 2, 1, '#5E3B27')
   rectG(g, 14, 0, 9, 7, '#20242C'); rectG(g, 15, 1, 7, 5, on ? '#2E7FC0' : '#3A3F4A'); rectG(g, 17, 7, 3, 1, '#20242C'); rectG(g, 4, 8, 8, 1, '#E8E8E8')
   const screen = on ? `<g class="ecran"><path fill="#9FE3FF" d="M16 2h4v1h-4zM16 4h3v1h-3z"/><path fill="#7FD37F" d="M18 3h3v1h-3z"/></g>` : ''
@@ -261,10 +265,10 @@ function scene(t: Record<string, Member>, now: number): string {
   const L: { y: number; s: string }[] = [], moving: string[] = [], keys: string[] = []
   // postes des équipes, avec leur nom et leur rôle au survol
   for (const n of NAMES) {
-    const d = deskOf(n), m = t[n]!, ds = deskSvg(d.x, d.top, CAP[n]!, m.busy > 0 && m.at === 'desk' && !walking(m, now))
+    const d = deskOf(n), m = t[n]!, ds = deskSvg(d.x, d.top, CAP[n]!, m.busy > 0 && m.at === 'desk' && !walking(m, now), metal(m.model))
     L.push({ y: d.top - 3, s: ds.chair }, { y: d.top + 9, s: `<g><title>${esc(`Bureau de ${LABEL[n] ?? n}\n${ROLE[n] ?? ''}`)}</title>${ds.front}${tag(d.x + 12, d.top + 15, LABEL[n] ?? n)}</g>` })
   }
-  const c = t.claude!, pd = deskSvg(40, 46, '#6E4326', false), md = deskSvg(112, 46, '#D97757', !!c.on && c.at === 'claude')
+  const c = t.claude!, pd = deskSvg(40, 46, '#6E4326', false), md = deskSvg(112, 46, '#D97757', !!c.on && c.at === 'claude', 'or') // Claude tourne sur Opus
   L.push({ y: 43, s: pd.chair }, { y: 55, s: pd.front }, { y: 43, s: md.chair }, { y: 55, s: md.front })
   L.push({ y: 44, s: `<g class="p" transform="translate(46,29)"><title>Letho · le patron</title>${person('letho', false, '', true)}</g>` })
   ;[...NAMES, 'claude'].forEach((n, i) => {
@@ -394,6 +398,7 @@ export const register: Register = on => {
     if (Object.values(all(await read($, team))).some(m => m.busy > 0 && !m.debrief && m.seat !== undefined)) bg(brief($))
     const r = await next(e)
     if (r.agentId) await update($, ids, m => ({ ...m, [r.agentId as string]: n }))
+    if (r.model) await update($, team, t => { const a = all(t); return { ...a, [n]: { ...a[n]!, model: r.model } } })
     return r
   })
 
@@ -448,7 +453,7 @@ export const register: Register = on => {
     const shown = NAMES.filter(n => t[n]!.busy > 0 || t[n]!.end)
     return (
       <Box flexDirection="column" gap={1}>
-        {Svg ? <Svg source={scene(t, now)} width={W * 2} height={H * 2} alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
+        {Svg ? <Svg source={scene(t, now)} alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
         {shown.length === 0 && <Text dimColor>Tout le monde est en pause. Ils filent à leur bureau dès que je les lance.</Text>}
         {shown.map(n => {
           const m = t[n]!
