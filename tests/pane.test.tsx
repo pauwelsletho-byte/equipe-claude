@@ -25,7 +25,7 @@ test('début de journée : le bureau se dessine, les agents arrivent par l’ent
   for (const surface of ['desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     const svg = await svgOf(ui)
-    for (const n of ['testeur', 'gardien-archi', 'sécurité', 'documentaliste', 'client', 'intérim']) expect(svg.includes(`>${n}</text>`)).toBe(true)
+    for (const n of ['testeur', 'gardien-archi', 'sécurité', 'documentaliste', 'client', 'intérim', 'vérificateur', 'trieur', 'suivi', 'facteur']) expect(svg.includes(`>${n}</text>`)).toBe(true)
     expect(svg.includes('Appelé avant de corriger un bug')).toBe(true) // rôle au survol d'un bureau
     expect(svg.includes('class="p arr"')).toBe(true)                  // ils attendent dehors avant d'entrer
     expect(svg.length < 131072).toBe(true)
@@ -73,13 +73,13 @@ test('un agent qui a échoué vient au compte rendu avec un « ! » et la tête 
 test('au rechargement, un agent resté sur un ancien trajet est remis à sa place', async ($, on) => {
   mock.clock(on)
   let once = true // l'état d'avant le rechargement, lu une seule fois
-  on('state.get', (_: any, e: any, next: any) => { if (e.key === 'team' && once) { once = false; return { value: { value: { shape: 'team-4', value: { designer: { busy: 0, desc: '', acts: [], start: 1, path: [[218, 128]], moveAt: 0, at: 'pause' } } }, version: 1 } } } return next(e) })
+  on('state.get', (_: any, e: any, next: any) => { if (e.key === 'team' && once) { once = false; return { value: { value: { shape: 'team-4', value: { designer: { busy: 0, desc: '', acts: [], start: 1, path: [[330, 150]], moveAt: 0, at: 'pause' } } }, version: 1 } } } return next(e) })
   on('command.register', () => ({ value: { command: 'equipe' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true } as any)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const svg = await svgOf(ui)
-  expect(svg.includes('translate(218,')).toBe(false)
+  expect(svg.includes('translate(330,')).toBe(false)
   await ui.unmount()
 })
