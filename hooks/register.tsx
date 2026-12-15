@@ -50,9 +50,8 @@ type Room = { id: string; x: number; y: number; w: number; h: number; floor: str
 // étage : direction en haut, salle de réunion au centre entourée du couloir, équipes à gauche et à droite, Courrier, Pause et Terrasse en bas
 const ROOMS: Room[] = [
   { id: 'patron', x: 0, y: 16, w: 94, h: 46, floor: 'bois', door: [70, 62], label: 'Letho · patron' },
-  { id: 'manager', x: 98, y: 16, w: 56, h: 46, floor: 'moquette', door: [140, 62], label: 'Claude · manager' },
-  { id: 'entree', x: 158, y: 16, w: 42, h: 46, floor: 'carrelage', door: [179, 62], label: 'Entrée' },
-  { id: 'froide', x: 204, y: 16, w: 84, h: 46, floor: 'carrelage', door: [246, 62], label: 'Chambre froide' },
+  { id: 'manager', x: 98, y: 16, w: 98, h: 46, floor: 'moquette', door: [140, 62], label: 'Claude · manager' },
+  { id: 'entree', x: 200, y: 16, w: 88, h: 46, floor: 'carrelage', door: [244, 62], label: 'Entrée' },
   { id: 'qualite', x: 0, y: 72, w: 64, h: 80, floor: 'bois', door: [64, 118], label: 'Qualité' },
   { id: 'atelier', x: 0, y: 156, w: 64, h: 80, floor: 'bois2', door: [64, 202], label: 'Atelier' },
   { id: 'conseil', x: 224, y: 72, w: 64, h: 80, floor: 'bois', door: [224, 118], label: 'Conseil' },
@@ -103,7 +102,7 @@ function loc(n: string, at: string, m?: Member): Loc {
   if (at === 'head') return { lane: [144, TOP], inner: [[144, 76], [144, 88], [88, 88], [88, 156]] }
   if (at === 'visit') return { lane: [70, TOP], inner: [[70, 62], [70, 48]] }
   if (at === 'door') return { lane: [70, TOP], inner: [] }
-  return { lane: [179, TOP], inner: [[179, 62], [179, 22]] } // 'entree'
+  return { lane: [244, TOP], inner: [[244, 62], [244, 22]] } // 'entree'
 }
 // position sur la boucle (sens des aiguilles d'une montre depuis le coin haut gauche)
 const LW = RIGHT - LEFT, LH = BOT - TOP, PER = 2 * (LW + LH)
@@ -184,11 +183,10 @@ function decor(): string {
     const [dx, dy] = r.door
     if (dx === r.x) rectG(g, dx - 2, dy! - 6, 2, 12, undefined); else if (dx === r.x + r.w) rectG(g, dx, dy! - 6, 2, 12, undefined); else rectG(g, dx! - 6, dy! - 2, 12, 2, undefined)
   }
-  rectG(g, 171, 2, 16, 14, '#3B2C22'); rectG(g, 172, 3, 14, 13, '#A8D8EC'); rectG(g, 178, 3, 2, 13, '#3B2C22'); rectG(g, 170, 18, 18, 6, '#7A5240')
+  rectG(g, 236, 2, 16, 14, '#3B2C22'); rectG(g, 237, 3, 14, 13, '#A8D8EC'); rectG(g, 243, 3, 2, 13, '#3B2C22'); rectG(g, 235, 18, 18, 6, '#7A5240')
   rectG(g, 4, 18, 22, 22, '#6B4A33'); for (const sy of [22, 29, 36]) { rectG(g, 5, sy - 3, 20, 3, '#3F7FBF'); rectG(g, 9, sy - 3, 3, 3, '#D9534F'); rectG(g, 16, sy - 3, 2, 3, '#F0C24B'); rectG(g, 5, sy, 20, 1, '#4A3324') }
   rectG(g, 30, 50, 44, 10, '#8E3B3B'); rectG(g, 31, 51, 42, 8, '#A44C4C'); stamp(g, 84, 26, PLANT)
-  // chambre froide : cagettes de champignons
-  for (const [cx, cy] of [[210, 26], [226, 26], [242, 26], [210, 38], [226, 38], [266, 30], [266, 44]]) { rectG(g, cx!, cy!, 14, 9, '#9C6B3C'); rectG(g, cx! + 1, cy! + 1, 12, 3, '#E8D9B5'); rectG(g, cx!, cy! + 6, 14, 1, '#7A4E34') }
+  stamp(g, 206, 22, PLANT); stamp(g, 274, 22, PLANT) // entrée
   // pause : comptoir, machine à café, canapé, petites tables, plantes
   rectG(g, 112, 250, 40, 7, '#8A5B3D'); rectG(g, 112, 250, 40, 2, '#B07A52'); rectG(g, 118, 247, 6, 3, '#E8E8E8')
   rectG(g, 204, 248, 10, 13, '#3A3A3A'); rectG(g, 206, 250, 6, 3, '#7FD36B'); rectG(g, 207, 255, 4, 4, '#222222')
@@ -344,10 +342,10 @@ export const register: Register = on => {
     // début de journée : si personne n'est encore là, ils arrivent un par un par l'entrée
     const t0 = await read($, team)
     if (!Object.keys(t0).length) {
-      const now = Date.now(), door = (at: number): Member => ({ busy: 0, desc: '', acts: [], start: 0, path: [[179, 22]], moveAt: at, at: 'entree' })
+      const now = Date.now(), door = (at: number): Member => ({ busy: 0, desc: '', acts: [], start: 0, path: [[244, 22]], moveAt: at, at: 'entree' })
       const t: Record<string, Member> = { claude: go('claude', door(now), 'claude', now) }
-      NAMES.forEach((n, k) => { t[n] = go(n, door(now), 'pause', now); t[n] = { ...t[n]!, path: [[179, 18], ...t[n]!.path], moveAt: now + 900 + k * 650 } })
-      t.claude = { ...t.claude!, path: [[179, 18], ...t.claude!.path] }
+      NAMES.forEach((n, k) => { t[n] = go(n, door(now), 'pause', now); t[n] = { ...t[n]!, path: [[244, 18], ...t[n]!.path], moveAt: now + 900 + k * 650 } })
+      t.claude = { ...t.claude!, path: [[244, 18], ...t.claude!.path] }
       await update($, team, () => t)
       bg(settle($, t))
     } else {
