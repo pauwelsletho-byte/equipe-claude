@@ -1,5 +1,5 @@
 {
-  "name": "equipe-claude",
+  "name": "bureau-equipe",
   "owner": { "name": "pauwelsletho-byte" },
   "plugins": [{ "name": "myco-equipe", "source": "./" }]
 }
