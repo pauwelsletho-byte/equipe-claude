@@ -11,15 +11,14 @@ const TEAMS: Record<string, [string, string][]> = {
   atelier: [['codeur-ui', '#E86F8E'], ['codeur-bug', '#9C6B3C'], ['eclaireur', '#1FA5A0'], ['autre', '#C8443A']],
   conseil: [['designer', '#E05A9C'], ['comptable', '#E3B321'], ['client', '#4FA3E0'], ['documentaliste', '#8A5CD6']],
   prospection: [['chercheur', '#2E9E7A'], ['verificateur', '#B5A33A'], ['redacteur', '#D9603B'], ['relecteur', '#6B7FD7']],
-  courrier: [['trieur', '#C9792E'], ['suivi', '#3A8FB7'], ['facteur', '#D4A017'], ['classeur', '#7E9C4A']],
-  archives: [['archiviste', '#8C6E4E']],
+  courrier: [['trieur', '#C9792E'], ['suivi', '#3A8FB7'], ['facteur', '#D4A017'], ['classeur', '#7E9C4A'], ['archiviste', '#8C6E4E']],
 }
 const TEAM_OF: Record<string, string> = {}
 const CAP: Record<string, string> = { letho: '#6E4326', claude: '#D97757' }
 for (const [t, ms] of Object.entries(TEAMS)) for (const [n, c] of ms) { TEAM_OF[n] = t; CAP[n] = c }
 const NAMES = Object.values(TEAMS).flat().map(x => x[0])
 const LABEL: Record<string, string> = { autre: 'intérim', securite: 'sécurité', eclaireur: 'éclaireur', redacteur: 'rédacteur', verificateur: 'vérificateur' }
-const TEAM_LABEL: Record<string, string> = { qualite: 'Qualité', atelier: 'Atelier', conseil: 'Conseil', prospection: 'Prospection', courrier: 'Courrier', archives: 'Archives' }
+const TEAM_LABEL: Record<string, string> = { qualite: 'Qualité', atelier: 'Atelier', conseil: 'Conseil', prospection: 'Prospection', courrier: 'Courrier' }
 const FUMEURS = ['reproducteur', 'eclaireur', 'codeur-bug', 'autre']
 const ROLE: Record<string, string> = {
   testeur: "Lance les vérifications : tests, scénarios à 390 px.\nAppelé avant de pousser un changement de l'appli.",
@@ -46,45 +45,48 @@ const ROLE: Record<string, string> = {
 }
 
 /* ---------- Le plan (pixels fins, coordonnées des pieds) ---------- */
-const W = 408, H = 184
+const W = 272, H = 280
 type Room = { id: string; x: number; y: number; w: number; h: number; floor: string; door: number[]; label: string }
 const ROOMS: Room[] = [
   { id: 'patron', x: 0, y: 16, w: 94, h: 46, floor: 'bois', door: [70, 62], label: 'Letho · patron' },
   { id: 'manager', x: 98, y: 16, w: 56, h: 46, floor: 'moquette', door: [140, 62], label: 'Claude · manager' },
   { id: 'entree', x: 158, y: 16, w: 42, h: 46, floor: 'carrelage', door: [179, 62], label: 'Entrée' },
-  { id: 'qualite', x: 0, y: 104, w: 64, h: 80, floor: 'bois', door: [32, 104], label: 'Qualité' },
-  { id: 'atelier', x: 68, y: 104, w: 64, h: 80, floor: 'bois2', door: [100, 104], label: 'Atelier' },
-  { id: 'conseil', x: 136, y: 104, w: 64, h: 80, floor: 'bois', door: [168, 104], label: 'Conseil' },
-  { id: 'prospection', x: 204, y: 104, w: 64, h: 80, floor: 'bois2', door: [236, 104], label: 'Prospection' },
-  { id: 'courrier', x: 272, y: 104, w: 64, h: 80, floor: 'bois', door: [304, 104], label: 'Courrier' },
-  { id: 'archives', x: 340, y: 104, w: 68, h: 80, floor: 'bois2', door: [374, 104], label: 'Archives' },
-  { id: 'pause', x: 204, y: 16, w: 66, h: 46, floor: 'damier', door: [237, 62], label: 'Pause' },
-  { id: 'terrasse', x: 274, y: 16, w: 134, h: 46, floor: 'dehors', door: [306, 62], label: 'Terrasse' },
+  { id: 'qualite', x: 0, y: 104, w: 60, h: 80, floor: 'bois', door: [30, 104], label: 'Qualité' },
+  { id: 'atelier', x: 64, y: 104, w: 60, h: 80, floor: 'bois2', door: [94, 104], label: 'Atelier' },
+  { id: 'conseil', x: 128, y: 104, w: 60, h: 80, floor: 'bois', door: [158, 104], label: 'Conseil' },
+  { id: 'prospection', x: 192, y: 104, w: 60, h: 80, floor: 'bois2', door: [222, 104], label: 'Prospection' },
+  { id: 'pause', x: 204, y: 16, w: 68, h: 46, floor: 'damier', door: [237, 62], label: 'Pause' },
+  { id: 'courrier', x: 0, y: 200, w: 100, h: 80, floor: 'bois', door: [50, 200], label: 'Courrier' },
+  { id: 'terrasse', x: 104, y: 200, w: 168, h: 80, floor: 'dehors', door: [188, 200], label: 'Terrasse' },
 ]
 const room = (id: string) => ROOMS.find(r => r.id === id)!
 // couloirs de l'open space : une boucle autour de la table
-const TOP = 66, BOT = 100, LEFT = 30, RIGHT = 374
+const TOP = 66, BOT = 100, LEFT = 30, RIGHT = 262
+const BAS = 193 // couloir du bas, entre les équipes et Courrier / Terrasse
 const TABLE = { x: 52, y: 74, w: 96, h: 12 }
 const SEATS = [[58, 74], [76, 74], [94, 74], [112, 74], [130, 74], [58, 98], [76, 98], [94, 98], [112, 98], [130, 98]]
 const CAFE = [[212, 40], [224, 38], [250, 40], [262, 38], [212, 54], [224, 52], [252, 54], [262, 52], [218, 46], [256, 46]]
-const CLOPE = [[284, 40], [298, 36], [318, 40], [290, 54]]
+const CLOPE = [[124, 236], [146, 230], [176, 238], [208, 232]]
 const DEBRIEF_AT = [[138, 52], [146, 58], [124, 60], [100, 58]] // devant le bureau du manager
 const SPEED = 36 // pixels par seconde
 const lastAct: Record<string, number> = {}, ACT_MS = 20000
 const DEBRIEF = 2500, VISIT = 3000, MEET_MS = 5000, BRIEF = 5000
 
-const deskOf = (n: string) => { const r = room(TEAM_OF[n] ?? 'atelier'), k = (TEAMS[TEAM_OF[n] ?? 'atelier'] ?? []).findIndex(x => x[0] === n); return { x: r.x + 6 + (k % 2) * 28, top: r.y + 26 + (k >> 1) * 36, row: k >> 1, r } }
+const deskOf = (n: string) => { const r = room(TEAM_OF[n] ?? 'atelier'), k = (TEAMS[TEAM_OF[n] ?? 'atelier'] ?? []).findIndex(x => x[0] === n), cols = r.w >= 90 ? 3 : 2, row = Math.floor(k / cols); return { x: r.x + 6 + (k % cols) * 28, top: r.y + 26 + row * 36, row, r } }
+// pièces du bas : on y va par le couloir de droite puis celui du bas
+const viaBas = (r: Room, dx: number): number[][] => (r.y >= 200 ? [[RIGHT, BAS], [dx, BAS]] : [])
 
 /* Où mène une destination : son point sur la boucle, puis le chemin jusqu'à la place */
 type Loc = { lane: number[]; inner: number[][] }
 function loc(n: string, at: string, m?: Member): Loc {
   if (at === 'desk') {
     const d = deskOf(n), [dx] = d.r.door, sx = d.x + 2, sy = d.top - 2
-    return { lane: [dx!, BOT], inner: d.row === 0 ? [[dx!, 104], [dx!, 112], [sx, 112], [sx, sy]] : [[dx!, 104], [dx!, 112], [d.r.x + 32, 112], [d.r.x + 32, 150], [sx, 150], [sx, sy]] }
+    const y0 = d.r.y, pre = viaBas(d.r, dx!), lane = pre.length ? [RIGHT, BOT] : [dx!, BOT]
+    return { lane, inner: [...pre, ...(d.row === 0 ? [[dx!, y0], [dx!, y0 + 8], [sx, y0 + 8], [sx, sy]] : [[dx!, y0], [dx!, y0 + 8], [d.r.x + 32, y0 + 8], [d.r.x + 32, y0 + 46], [sx, y0 + 46], [sx, sy]])] }
   }
   if (at === 'pause') {
     const f = FUMEURS.indexOf(n)
-    if (f >= 0) { const [x, y] = CLOPE[f]!; return { lane: [306, TOP], inner: [[306, 62], [306, 58], [x!, 58], [x!, y!]] } }
+    if (f >= 0) { const [x, y] = CLOPE[f]!; return { lane: [RIGHT, BOT], inner: [[RIGHT, BAS], [188, BAS], [188, 210], [x!, 210], [x!, y!]] } }
     const [x, y] = CAFE[NAMES.filter(k => !FUMEURS.includes(k)).indexOf(n) % CAFE.length]!
     return { lane: [237, TOP], inner: [[237, 62], [237, 58], [x!, 58], [x!, y!]] }
   }
@@ -163,7 +165,7 @@ function decor(): string {
   if (DECOR) return DECOR
   const g = grid(W, H), WALL = '#5A4334', PLANT = art(['..ll..', '.lLLl.', 'lLLLLl', '.lLLl.', '..pp..', '.pppp.', '.pppp.', '..pp..'], { l: '#5FAE4E', L: '#3F8A3A', p: '#A0522D' })
   for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) g[y]![x] = y < 14 ? (x % 24 < 1 ? '#4E3B2E' : '#6B5444') : '#3B2C22'
-  for (const wx of [8, 40, 66, 110, 214, 244, 282, 312, 346, 378]) { rectG(g, wx, 2, 20, 10, '#3B2C22'); rectG(g, wx + 1, 3, 18, 8, '#A8D8EC'); rectG(g, wx + 1, 3, 18, 2, '#CBEAF6'); rectG(g, wx + 9, 3, 1, 8, '#3B2C22'); rectG(g, wx, 11, 20, 1, '#E8DCC8') }
+  for (const wx of [8, 40, 66, 110, 214, 244]) { rectG(g, wx, 2, 20, 10, '#3B2C22'); rectG(g, wx + 1, 3, 18, 8, '#A8D8EC'); rectG(g, wx + 1, 3, 18, 2, '#CBEAF6'); rectG(g, wx + 9, 3, 1, 8, '#3B2C22'); rectG(g, wx, 11, 20, 1, '#E8DCC8') }
   for (const r of ROOMS) {
     const c = r.id === 'manager' ? '#9CC9DE' : WALL
     if (r.id !== 'terrasse') {
@@ -175,18 +177,17 @@ function decor(): string {
     const [dx, dy] = r.door
     if (dx === r.x) rectG(g, dx - 2, dy! - 6, 2, 12, undefined); else rectG(g, dx! - 6, dy! - 2, 12, 2, undefined)
   }
-  rectG(g, 202, 104, 2, 80, WALL)
   rectG(g, 171, 2, 16, 14, '#3B2C22'); rectG(g, 172, 3, 14, 13, '#A8D8EC'); rectG(g, 178, 3, 2, 13, '#3B2C22'); rectG(g, 170, 18, 18, 6, '#7A5240')
   rectG(g, 4, 18, 22, 22, '#6B4A33'); for (const sy of [22, 29, 36]) { rectG(g, 5, sy - 3, 20, 3, '#3F7FBF'); rectG(g, 9, sy - 3, 3, 3, '#D9534F'); rectG(g, 16, sy - 3, 2, 3, '#F0C24B'); rectG(g, 5, sy, 20, 1, '#4A3324') }
   rectG(g, 30, 50, 44, 10, '#8E3B3B'); rectG(g, 31, 51, 42, 8, '#A44C4C'); stamp(g, 84, 26, PLANT)
   rectG(g, 230, 18, 22, 8, '#8A5B3D'); rectG(g, 230, 18, 22, 2, '#B07A52')
   rectG(g, 256, 14, 10, 13, '#3A3A3A'); rectG(g, 258, 16, 6, 3, '#7FD36B'); rectG(g, 259, 21, 4, 4, '#222222'); stamp(g, 206, 18, PLANT)
-  rectG(g, 280, 22, 26, 4, '#8A5B3D'); rectG(g, 280, 26, 2, 3, '#5E3B27'); rectG(g, 304, 26, 2, 3, '#5E3B27')
-  rectG(g, 322, 22, 4, 8, '#6A6A6A'); rectG(g, 321, 21, 6, 2, '#888888')
-  stamp(g, 216, 112, PLANT); stamp(g, 284, 112, PLANT)
-  stamp(g, 392, 20, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
+  rectG(g, 120, 262, 30, 4, '#8A5B3D'); rectG(g, 120, 266, 2, 3, '#5E3B27'); rectG(g, 148, 266, 2, 3, '#5E3B27')
+  rectG(g, 230, 252, 4, 8, '#6A6A6A'); rectG(g, 229, 251, 6, 2, '#888888')
+  stamp(g, 204, 112, PLANT); stamp(g, 88, 208, PLANT)
+  stamp(g, 246, 208, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
   rectG(g, TABLE.x, TABLE.y + 2, TABLE.w, TABLE.h, '#7A4E34'); rectG(g, TABLE.x, TABLE.y, TABLE.w, TABLE.h, '#B07A52'); rectG(g, TABLE.x, TABLE.y, TABLE.w, 1, '#C89068')
-  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="400" y="16" width="8" height="46" fill="url(#herbe)"/>`
+  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="264" y="200" width="8" height="80" fill="url(#herbe)"/><rect x="104" y="272" width="160" height="8" fill="url(#herbe)"/>`
   return (DECOR = PAT + floors + paths(g))
 }
 

@@ -73,13 +73,13 @@ test('un agent qui a échoué vient au compte rendu avec un « ! » et la tête 
 test('au rechargement, un agent resté sur un ancien trajet est remis à sa place', async ($, on) => {
   mock.clock(on)
   let once = true // l'état d'avant le rechargement, lu une seule fois
-  on('state.get', (_: any, e: any, next: any) => { if (e.key === 'team' && once) { once = false; return { value: { value: { shape: 'team-4', value: { designer: { busy: 0, desc: '', acts: [], start: 1, path: [[330, 150]], moveAt: 0, at: 'pause' } } }, version: 1 } } } return next(e) })
+  on('state.get', (_: any, e: any, next: any) => { if (e.key === 'team' && once) { once = false; return { value: { value: { shape: 'team-4', value: { designer: { busy: 0, desc: '', acts: [], start: 1, path: [[230, 150]], moveAt: 0, at: 'pause' } } }, version: 1 } } } return next(e) })
   on('command.register', () => ({ value: { command: 'equipe' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true } as any)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const svg = await svgOf(ui)
-  expect(svg.includes('translate(330,')).toBe(false)
+  expect(svg.includes('translate(230,')).toBe(false)
   await ui.unmount()
 })
