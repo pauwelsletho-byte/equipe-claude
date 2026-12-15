@@ -25,7 +25,7 @@ test('début de journée : le bureau se dessine, les agents arrivent par l’ent
   for (const surface of ['desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     const svg = await svgOf(ui)
-    for (const n of ['testeur', 'gardien-archi', 'sécurité', 'documentaliste', 'client', 'intérim', 'vérificateur', 'trieur', 'suivi', 'facteur']) expect(svg.includes(`>${n}</text>`)).toBe(true)
+    for (const n of ['testeur', 'gardien-archi', 'sécurité', 'documentaliste', 'client', 'intérim', 'vérificateur', 'trieur', 'suivi', 'facteur', 'classeur', 'archiviste']) expect(svg.includes(`>${n}</text>`)).toBe(true)
     expect(svg.includes('Appelé avant de corriger un bug')).toBe(true) // rôle au survol d'un bureau
     expect(svg.includes('class="p arr"')).toBe(true)                  // ils attendent dehors avant d'entrer
     expect(svg.length < 131072).toBe(true)

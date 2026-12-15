@@ -11,14 +11,15 @@ const TEAMS: Record<string, [string, string][]> = {
   atelier: [['codeur-ui', '#E86F8E'], ['codeur-bug', '#9C6B3C'], ['eclaireur', '#1FA5A0'], ['autre', '#C8443A']],
   conseil: [['designer', '#E05A9C'], ['comptable', '#E3B321'], ['client', '#4FA3E0'], ['documentaliste', '#8A5CD6']],
   prospection: [['chercheur', '#2E9E7A'], ['verificateur', '#B5A33A'], ['redacteur', '#D9603B'], ['relecteur', '#6B7FD7']],
-  courrier: [['trieur', '#C9792E'], ['suivi', '#3A8FB7'], ['facteur', '#D4A017']],
+  courrier: [['trieur', '#C9792E'], ['suivi', '#3A8FB7'], ['facteur', '#D4A017'], ['classeur', '#7E9C4A']],
+  archives: [['archiviste', '#8C6E4E']],
 }
 const TEAM_OF: Record<string, string> = {}
 const CAP: Record<string, string> = { letho: '#6E4326', claude: '#D97757' }
 for (const [t, ms] of Object.entries(TEAMS)) for (const [n, c] of ms) { TEAM_OF[n] = t; CAP[n] = c }
 const NAMES = Object.values(TEAMS).flat().map(x => x[0])
 const LABEL: Record<string, string> = { autre: 'intérim', securite: 'sécurité', eclaireur: 'éclaireur', redacteur: 'rédacteur', verificateur: 'vérificateur' }
-const TEAM_LABEL: Record<string, string> = { qualite: 'Qualité', atelier: 'Atelier', conseil: 'Conseil', prospection: 'Prospection', courrier: 'Courrier' }
+const TEAM_LABEL: Record<string, string> = { qualite: 'Qualité', atelier: 'Atelier', conseil: 'Conseil', prospection: 'Prospection', courrier: 'Courrier', archives: 'Archives' }
 const FUMEURS = ['reproducteur', 'eclaireur', 'codeur-bug', 'autre']
 const ROLE: Record<string, string> = {
   testeur: "Lance les vérifications : tests, scénarios à 390 px.\nAppelé avant de pousser un changement de l'appli.",
@@ -40,10 +41,12 @@ const ROLE: Record<string, string> = {
   trieur: "Classe les mails reçus et signale l'urgent et les STOP.\nAppelé quand des mails arrivent.",
   suivi: 'Met à jour les étapes et sort les relances du jour.\nAppelé après un envoi ou une réponse.',
   facteur: 'Prépare l’envoi après ton « envoie », puis le note.\nN’envoie jamais lui-même.',
+  classeur: 'Range ta boîte Gmail selon le plan validé : libellés, archives, pubs à la corbeille.\nAppelé après ton accord.',
+  archiviste: 'Fait l’inventaire de ton Drive et propose un rangement.\nNe déplace rien.',
 }
 
 /* ---------- Le plan (pixels fins, coordonnées des pieds) ---------- */
-const W = 340, H = 184
+const W = 408, H = 184
 type Room = { id: string; x: number; y: number; w: number; h: number; floor: string; door: number[]; label: string }
 const ROOMS: Room[] = [
   { id: 'patron', x: 0, y: 16, w: 94, h: 46, floor: 'bois', door: [70, 62], label: 'Letho · patron' },
@@ -53,13 +56,14 @@ const ROOMS: Room[] = [
   { id: 'atelier', x: 68, y: 104, w: 64, h: 80, floor: 'bois2', door: [100, 104], label: 'Atelier' },
   { id: 'conseil', x: 136, y: 104, w: 64, h: 80, floor: 'bois', door: [168, 104], label: 'Conseil' },
   { id: 'prospection', x: 204, y: 104, w: 64, h: 80, floor: 'bois2', door: [236, 104], label: 'Prospection' },
-  { id: 'courrier', x: 272, y: 104, w: 68, h: 80, floor: 'bois', door: [306, 104], label: 'Courrier' },
+  { id: 'courrier', x: 272, y: 104, w: 64, h: 80, floor: 'bois', door: [304, 104], label: 'Courrier' },
+  { id: 'archives', x: 340, y: 104, w: 68, h: 80, floor: 'bois2', door: [374, 104], label: 'Archives' },
   { id: 'pause', x: 204, y: 16, w: 66, h: 46, floor: 'damier', door: [237, 62], label: 'Pause' },
-  { id: 'terrasse', x: 274, y: 16, w: 66, h: 46, floor: 'dehors', door: [306, 62], label: 'Terrasse' },
+  { id: 'terrasse', x: 274, y: 16, w: 134, h: 46, floor: 'dehors', door: [306, 62], label: 'Terrasse' },
 ]
 const room = (id: string) => ROOMS.find(r => r.id === id)!
 // couloirs de l'open space : une boucle autour de la table
-const TOP = 66, BOT = 100, LEFT = 30, RIGHT = 306
+const TOP = 66, BOT = 100, LEFT = 30, RIGHT = 374
 const TABLE = { x: 52, y: 74, w: 96, h: 12 }
 const SEATS = [[58, 74], [76, 74], [94, 74], [112, 74], [130, 74], [58, 98], [76, 98], [94, 98], [112, 98], [130, 98]]
 const CAFE = [[212, 40], [224, 38], [250, 40], [262, 38], [212, 54], [224, 52], [252, 54], [262, 52], [218, 46], [256, 46]]
@@ -159,7 +163,7 @@ function decor(): string {
   if (DECOR) return DECOR
   const g = grid(W, H), WALL = '#5A4334', PLANT = art(['..ll..', '.lLLl.', 'lLLLLl', '.lLLl.', '..pp..', '.pppp.', '.pppp.', '..pp..'], { l: '#5FAE4E', L: '#3F8A3A', p: '#A0522D' })
   for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) g[y]![x] = y < 14 ? (x % 24 < 1 ? '#4E3B2E' : '#6B5444') : '#3B2C22'
-  for (const wx of [8, 40, 66, 110, 214, 244, 282, 312]) { rectG(g, wx, 2, 20, 10, '#3B2C22'); rectG(g, wx + 1, 3, 18, 8, '#A8D8EC'); rectG(g, wx + 1, 3, 18, 2, '#CBEAF6'); rectG(g, wx + 9, 3, 1, 8, '#3B2C22'); rectG(g, wx, 11, 20, 1, '#E8DCC8') }
+  for (const wx of [8, 40, 66, 110, 214, 244, 282, 312, 346, 378]) { rectG(g, wx, 2, 20, 10, '#3B2C22'); rectG(g, wx + 1, 3, 18, 8, '#A8D8EC'); rectG(g, wx + 1, 3, 18, 2, '#CBEAF6'); rectG(g, wx + 9, 3, 1, 8, '#3B2C22'); rectG(g, wx, 11, 20, 1, '#E8DCC8') }
   for (const r of ROOMS) {
     const c = r.id === 'manager' ? '#9CC9DE' : WALL
     if (r.id !== 'terrasse') {
@@ -180,9 +184,9 @@ function decor(): string {
   rectG(g, 280, 22, 26, 4, '#8A5B3D'); rectG(g, 280, 26, 2, 3, '#5E3B27'); rectG(g, 304, 26, 2, 3, '#5E3B27')
   rectG(g, 322, 22, 4, 8, '#6A6A6A'); rectG(g, 321, 21, 6, 2, '#888888')
   stamp(g, 216, 112, PLANT); stamp(g, 284, 112, PLANT)
-  stamp(g, 330, 20, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
+  stamp(g, 392, 20, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
   rectG(g, TABLE.x, TABLE.y + 2, TABLE.w, TABLE.h, '#7A4E34'); rectG(g, TABLE.x, TABLE.y, TABLE.w, TABLE.h, '#B07A52'); rectG(g, TABLE.x, TABLE.y, TABLE.w, 1, '#C89068')
-  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="334" y="16" width="6" height="46" fill="url(#herbe)"/>`
+  const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="400" y="16" width="8" height="46" fill="url(#herbe)"/>`
   return (DECOR = PAT + floors + paths(g))
 }
 
