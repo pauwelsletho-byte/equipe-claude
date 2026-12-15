@@ -1,9 +1,0 @@
-{
-  "extraKnownMarketplaces": {
-    "equipe-claude": {
-      "source": { "source": "github", "repo": "pauwelsletho-byte/equipe-claude" },
-      "autoUpdate": true
-    }
-  },
-  "enabledPlugins": { "myco-equipe@equipe-claude": true }
-}
