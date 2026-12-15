@@ -1,0 +1,1 @@
+{ "name": "myco-equipe", "version": "0.1.0", "description": "Panneau pixel art : les sous-agents au travail, en direct", "types": "./types/index.d.ts" }

@@ -1,0 +1,85 @@
+import { expect, mock, test } from 'claude-code/testing'
+
+const PANE = { plugin: 'myco-equipe', component: 'Pane', requestId: 'myco-equipe',
+  props: { title: "L'équipe", isFocused: false, bodyColumns: 90, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} } } as const
+
+const svgOf = async (ui: any) => String((await ui.find({ type: 'Svg' }))?.props?.source ?? '')
+const start = async ($: any, on: any) => {
+  mock.clock(on)
+  on('command.register', () => ({ value: { command: 'equipe' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+}
+// un état déjà là (comme après un rechargement)
+const seed = (on: any, team: Record<string, unknown>, reports: Record<string, string> = {}) => {
+  mock.clock(on)
+  on('state.get', (_: any, e: any, next: any) => (e.key === 'team' ? { value: { value: { shape: 'team-4', value: team }, version: 1 } } : e.key === 'reports' ? { value: { value: reports, version: 1 } } : next(e)))
+}
+
+test('début de journée : le bureau se dessine, les agents arrivent par l’entrée, chacun a son nom et son rôle', async ($, on) => {
+  await start($, on)
+  const term = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await term.find({ type: 'Text', text: /s'affiche sur le web/ })).toBeTruthy()
+  await term.unmount()
+  for (const surface of ['desktop', 'vscode', 'mobile'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const svg = await svgOf(ui)
+    for (const n of ['testeur', 'gardien-archi', 'sécurité', 'documentaliste', 'client', 'intérim']) expect(svg.includes(`>${n}</text>`)).toBe(true)
+    expect(svg.includes('Appelé avant de corriger un bug')).toBe(true) // rôle au survol d'un bureau
+    expect(svg.includes('class="p arr"')).toBe(true)                  // ils attendent dehors avant d'entrer
+    expect(svg.length < 131072).toBe(true)
+    await ui.unmount()
+  }
+})
+
+test('deux agents lancés ensemble se retrouvent en réunion, et Claude mène la réunion', async ($, on) => {
+  mock.clock(on)
+  let k = 0
+  on('agent.spawn', () => ({ model: 'm', agentId: 'a' + ++k }))
+  await $.agent.spawn({ subagentType: 'designer', description: 'Avis sur la barre', prompt: 'x' } as any)
+  await $.agent.spawn({ subagentType: 'client', description: 'Essaie la barre', prompt: 'x' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const svg = await svgOf(ui)
+  expect((svg.match(/En réunion depuis/g) ?? []).length).toBe(2)
+  expect(svg.includes('Mène la réunion')).toBe(true)
+  await ui.unmount()
+})
+
+test('après 5 s de réunion de lancement, chacun retourne à son bureau', async ($, on) => {
+  const clock = mock.clock(on)
+  let k = 0
+  on('agent.spawn', () => ({ model: 'm', agentId: 'a' + ++k }))
+  await $.agent.spawn({ subagentType: 'designer', description: 'Avis', prompt: 'x' } as any)
+  await $.agent.spawn({ subagentType: 'client', description: 'Essai', prompt: 'x' } as any)
+  await clock.advance(30000)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const svg = await svgOf(ui)
+  expect((svg.match(/En réunion depuis/g) ?? []).length).toBe(0)
+  expect((svg.match(/Au travail depuis/g) ?? []).length).toBe(2)
+  await ui.unmount()
+})
+
+test('un agent qui a échoué vient au compte rendu avec un « ! » et la tête basse ; son compte rendu se lit dans le panneau', async ($, on) => {
+  seed(on, { comptable: { busy: 0, desc: '', acts: [], start: 1, end: 2, status: 'failed', debrief: true, path: [[138, 54]], moveAt: 0, at: 'debrief' } }, { comptable: 'TVA : 2 écarts' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const svg = await svgOf(ui)
+  expect(svg.includes('translate(138,40)')).toBe(true) // pieds en (138, 54), un pixel plus bas
+  expect(svg.includes('vient faire son compte rendu')).toBe(true)
+  expect(await ui.find({ type: 'Button', text: /Voir le compte rendu/ })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('au rechargement, un agent resté sur un ancien trajet est remis à sa place', async ($, on) => {
+  mock.clock(on)
+  let once = true // l'état d'avant le rechargement, lu une seule fois
+  on('state.get', (_: any, e: any, next: any) => { if (e.key === 'team' && once) { once = false; return { value: { value: { shape: 'team-4', value: { designer: { busy: 0, desc: '', acts: [], start: 1, path: [[218, 128]], moveAt: 0, at: 'pause' } } }, version: 1 } } } return next(e) })
+  on('command.register', () => ({ value: { command: 'equipe' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const svg = await svgOf(ui)
+  expect(svg.includes('translate(218,')).toBe(false)
+  await ui.unmount()
+})
