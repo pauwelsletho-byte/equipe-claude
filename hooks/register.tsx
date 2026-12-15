@@ -459,7 +459,7 @@ export const register: Register = on => {
     const shown = NAMES.filter(n => t[n]!.busy > 0 || t[n]!.end)
     return (
       <Box flexDirection="column" gap={1}>
-        {Svg ? <Svg source={scene(t, now)} isInteractive alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
+        {Svg ? <Svg source={scene(t, now)} isInteractive width={W * 2} height={H * 2} alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
         {shown.length === 0 && <Text dimColor>Tout le monde est en pause. Ils filent à leur bureau dès que je les lance.</Text>}
         {shown.map(n => {
           const m = t[n]!
