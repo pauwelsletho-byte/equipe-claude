@@ -102,3 +102,16 @@ test('le bureau dit le modèle : argent pour Sonnet, or pour Opus (et toujours o
   expect((await svgOf(ui)).includes('#C3C9D1')).toBe(true)
   await ui.unmount()
 })
+
+test('réunion de toute l’équipe : ceux lancés « Réunion : … » restent à la table ronde jusqu’à la fin', async ($, on) => {
+  const clock = mock.clock(on)
+  let k = 0
+  on('agent.spawn', () => ({ model: 'm', agentId: 'r' + ++k }))
+  for (const n of ['testeur', 'designer', 'chercheur', 'trieur', 'archiviste']) await $.agent.spawn({ subagentType: n, description: 'Réunion : idées pour l’équipe', prompt: 'x' } as any)
+  await clock.advance(60000)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const svg = await svgOf(ui)
+  expect((svg.match(/En réunion depuis/g) ?? []).length).toBe(5)
+  expect(svg.includes('Mène la réunion')).toBe(true)
+  await ui.unmount()
+})

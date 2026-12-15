@@ -64,14 +64,17 @@ const ROOMS: Room[] = [
 const room = (id: string) => ROOMS.find(r => r.id === id)!
 // le couloir : une boucle autour de la salle de réunion
 const TOP = 66, BOT = 226, LEFT = 70, RIGHT = 218
-const TABLE = { x: 104, y: 132, w: 80, h: 22 }
-const SEATS = [[106, 128], [122, 128], [138, 128], [154, 128], [170, 128], [106, 176], [122, 176], [138, 176], [154, 176], [170, 176]]
+// grande table ronde : 22 places autour, la première (en haut, côté porte) est celle de Claude
+const TABLE = { cx: 144, cy: 146, r: 34 }
+const RING = Array.from({ length: 22 }, (_, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / 22; return [Math.round(TABLE.cx + 46 * Math.cos(a) - 6), Math.round(TABLE.cy + 46 * Math.sin(a) + 7)] })
+// les places du haut d'abord (plus près de la porte), en alternant gauche et droite
+const SEATS = [1, 21, 2, 20, 3, 19, 4, 18, 5, 17, 6, 16, 7, 15, 8, 14, 9, 13, 10, 12, 11].map(k => RING[k]!)
 const CAFE = [[118, 256], [134, 254], [176, 256], [192, 254], [118, 276], [140, 280], [182, 276], [200, 280], [126, 302], [142, 302], [178, 300], [200, 300]]
 const CLOPE = [[232, 262], [252, 256], [268, 268], [244, 288]]
 const DEBRIEF_AT = [[138, 52], [146, 58], [124, 60], [100, 58]] // devant le bureau du manager
 const SPEED = 36 // pixels par seconde
-const lastAct: Record<string, number> = {}, ACT_MS = 20000
 const DEBRIEF = 2500, VISIT = 3000, MEET_MS = 5000, BRIEF = 5000
+const REUNION = /^réunion/i // tâche lancée par /reunion : reste à la table jusqu'à la fin
 
 const deskOf = (n: string) => { const r = room(TEAM_OF[n] ?? 'atelier'), k = (TEAMS[TEAM_OF[n] ?? 'atelier'] ?? []).findIndex(x => x[0] === n), cols = r.w >= 90 ? 3 : 2, row = Math.floor(k / cols); return { x: r.x + 6 + (k % cols) * 28, top: r.y + 24 + row * 32, row, r } }
 
@@ -96,10 +99,13 @@ function loc(n: string, at: string, m?: Member): Loc {
   if (at === 'debrief') { const [x, y] = DEBRIEF_AT[(m?.seat ?? 0) % DEBRIEF_AT.length]!; return { lane: [140, TOP], inner: [[140, 62], [140, y!], [x!, y!]] } }
   if (at === 'seat') {
     const [x, y] = SEATS[(m?.seat ?? 0) % SEATS.length]!
-    return { lane: [144, TOP], inner: y! < TABLE.y ? [[144, 76], [144, 88], [x!, 88], [x!, y!]] : [[144, 76], [144, 88], [88, 88], [88, 190], [x!, 190], [x!, y!]] }
+    // moitié haute : on descend droit sur sa place ; moitié basse : on fait le tour par le côté, puis on remonte
+    if (y! <= TABLE.cy + 7) return { lane: [144, TOP], inner: [[144, 76], [144, 88], [x!, 88], [x!, y!]] }
+    const side = x! < TABLE.cx - 6 ? 80 : 198
+    return { lane: [144, TOP], inner: [[144, 76], [144, 88], [side, 88], [side, 208], [x!, 208], [x!, y!]] }
   }
   if (at === 'claude') return { lane: [140, TOP], inner: [[140, 62], [140, 42], [114, 42], [114, 44]] }
-  if (at === 'head') return { lane: [144, TOP], inner: [[144, 76], [144, 88], [88, 88], [88, 148]] }
+  if (at === 'head') { const [x, y] = RING[0]!; return { lane: [144, TOP], inner: [[144, 76], [144, 88], [x!, 88], [x!, y!]] } } // en bout de table, côté porte
   if (at === 'visit') return { lane: [70, TOP], inner: [[70, 62], [70, 48]] }
   if (at === 'door') return { lane: [70, TOP], inner: [] }
   return { lane: [RIGHT, TOP], inner: [[244, TOP], [244, 62], [244, 22]] } // 'entree' : la porte est à droite de la boucle, on la rejoint par le couloir du haut
@@ -199,7 +205,8 @@ function decor(): string {
   rectG(g, 272, 274, 4, 8, '#6A6A6A'); rectG(g, 271, 273, 6, 2, '#888888')
   stamp(g, 266, 236, art(['.gGg.', 'gGgGg', 'GgGgG', 'gGgGg', '.gGg.'], { g: '#4E8F3A', G: '#3D7A2D' }))
   for (const [px, py] of [[80, 80], [202, 80], [80, 206], [202, 206]]) stamp(g, px!, py!, PLANT) // salle de réunion
-  rectG(g, TABLE.x, TABLE.y + 2, TABLE.w, TABLE.h, '#7A4E34'); rectG(g, TABLE.x, TABLE.y, TABLE.w, TABLE.h, '#B07A52'); rectG(g, TABLE.x, TABLE.y, TABLE.w, 1, '#C89068')
+  const disc = (dy: number, r: number, c: string) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); rectG(g, TABLE.cx - w, TABLE.cy + j + dy, 2 * w, 1, c) } }
+  disc(2, TABLE.r, '#7A4E34'); disc(0, TABLE.r, '#B07A52'); disc(0, TABLE.r - 4, '#BC8660') // table ronde : ombre, plateau, reflet
   const floors = `<rect y="16" width="${W}" height="${H - 16}" fill="url(#open)"/>` + ROOMS.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${r.floor})"/>`).join('') + `<rect x="282" y="232" width="6" height="80" fill="url(#herbe)"/>`
   return (DECOR = PAT + floors + paths(g))
 }
@@ -331,11 +338,11 @@ async function debrief($: EngineInterface, n: string) {
 // réunion de lancement : 5 s autour de la table une fois tout le monde assis, puis chacun à son bureau
 async function brief($: EngineInterface) {
   const t = await read($, team), at = (m: Member) => m.moveAt + len(m.path) / SPEED * 1000
-  const seated = Object.values(t).filter(m => m.busy > 0 && !m.debrief && m.seat !== undefined)
+  const seated = Object.values(t).filter(m => m.busy > 0 && !m.debrief && m.seat !== undefined && !REUNION.test(m.desc))
   await $.clock.sleep(Math.max(0, ...seated.map(m => at(m) - Date.now())) + BRIEF)
   await change($, (t, now) => {
     const out = { ...t }
-    for (const k of NAMES) { const a = out[k]!; if (a.busy > 0 && !a.debrief && a.seat !== undefined) out[k] = { ...go(k, a, 'desk', now), seat: undefined } }
+    for (const k of NAMES) { const a = out[k]!; if (a.busy > 0 && !a.debrief && a.seat !== undefined && !REUNION.test(a.desc)) out[k] = { ...go(k, a, 'desk', now), seat: undefined } }
     return out
   })
 }
@@ -411,10 +418,9 @@ export const register: Register = on => {
         n = free.sort((a, b) => t[b]!.start - t[a]!.start)[0]
         if (n) await update($, ids, m => ({ ...m, [e.agentId as string]: n! }))
       }
-      // chaque écriture redessine la scène (et recharge son cadre) : seulement quand l'activité change, ou toutes les 20 s
+      // chaque écriture redessine la scène (et recharge son cadre interactif) : seulement quand le pictogramme change
       const ic = iconOf(String(e.tool)), now = Date.now(), cur = n ? (await read($, team))[n] : undefined
-      if (n && (cur?.icon !== ic || now - (lastAct[n] ?? 0) > ACT_MS)) {
-        lastAct[n] = now
+      if (n && cur?.icon !== ic) {
         await update($, team, t => { const a = all(t); return { ...a, [n!]: { ...a[n!]!, acts: [...a[n!]!.acts, line].slice(-2), icon: ic } } })
       }
       return next(e)
@@ -453,7 +459,7 @@ export const register: Register = on => {
     const shown = NAMES.filter(n => t[n]!.busy > 0 || t[n]!.end)
     return (
       <Box flexDirection="column" gap={1}>
-        {Svg ? <Svg source={scene(t, now)} alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
+        {Svg ? <Svg source={scene(t, now)} isInteractive alt="Le bureau de l'équipe" /> : <Text dimColor>(le bureau en image s'affiche sur le web et l'app de bureau)</Text>}
         {shown.length === 0 && <Text dimColor>Tout le monde est en pause. Ils filent à leur bureau dès que je les lance.</Text>}
         {shown.map(n => {
           const m = t[n]!
